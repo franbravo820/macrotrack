@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MacroTrack — Contá tus macros con IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --lime: #a3e635; --bg: #0a0a0a; --card: #111111; --card2: #161616;
+    --border: #1e1e1e; --text: #e8e8e8; --muted: #555;
+    --blue: #38bdf8; --amber: #f59e0b;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 40px; background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--lime); }
+  .nav-cta {
+    background: var(--lime); color: #0a0a0a;
+    font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 2px; padding: 10px 22px; border-radius: 30px;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .nav-cta:hover { background: #c5f135; transform: translateY(-1px); }
+
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(163,230,53,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 80%, rgba(56,189,248,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.03;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(163,230,53,0.08); border: 1px solid rgba(163,230,53,0.2);
+    padding: 6px 16px; border-radius: 30px; margin-bottom: 32px;
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--lime);
+    animation: fadeUp 0.6s ease both; position: relative; z-index: 1;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(42px, 8vw, 80px); line-height: 1.0;
+    letter-spacing: -2px; margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both; position: relative; z-index: 1;
+  }
+  .hero h1 .accent { color: var(--lime); display: block; }
+  .hero-sub {
+    font-size: 18px; color: var(--muted); max-width: 480px; line-height: 1.6;
+    margin-bottom: 40px; font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both; position: relative; z-index: 1;
+  }
+  .hero-actions {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both; position: relative; z-index: 1;
+  }
+  .btn-primary {
+    background: var(--lime); color: #0a0a0a;
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    letter-spacing: 2px; padding: 16px 32px; border-radius: 14px;
+    text-decoration: none; transition: all 0.2s; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: #c5f135; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(163,230,53,0.3); }
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    letter-spacing: 2px; padding: 16px 32px; border-radius: 14px;
+    border: 1px solid var(--border); text-decoration: none; transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: #333; color: var(--text); }
+  .hero-note {
+    margin-top: 16px; font-family: 'DM Mono', monospace;
+    font-size: 10px; color: #333; letter-spacing: 2px;
+    animation: fadeUp 0.6s 0.4s ease both; position: relative; z-index: 1;
+  }
+
+  .mockup-wrap {
+    margin-top: 72px; position: relative; z-index: 1;
+    animation: fadeUp 0.8s 0.3s ease both, float 4s 1s ease-in-out infinite;
+  }
+  .phone {
+    width: 240px; height: 480px; background: var(--card);
+    border-radius: 36px; border: 1px solid #222;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px #1a1a1a, inset 0 1px 0 #2a2a2a;
+    overflow: hidden; position: relative; margin: 0 auto;
+  }
+  .phone-screen { padding: 20px 16px; height: 100%; background: linear-gradient(180deg, #0c0c0c 0%, #0a0a0a 100%); }
+  .phone-label { font-family: 'DM Mono', monospace; font-size: 7px; letter-spacing: 3px; color: #444; margin-bottom: 6px; }
+  .phone-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+  .phone-ring { width: 80px; height: 80px; margin: 0 auto 14px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .phone-ring svg { position: absolute; }
+  .phone-ring-text { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--lime); font-weight: 700; }
+  .phone-ring-sub { font-family: 'DM Mono', monospace; font-size: 7px; color: #444; display: block; }
+  .pbar { margin-bottom: 8px; }
+  .pbar-label { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 7px; color: #444; margin-bottom: 3px; }
+  .pbar-track { height: 4px; background: #1a1a1a; border-radius: 2px; overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 2px; }
+  .phone-food { display: flex; align-items: center; gap: 8px; padding: 7px 8px; background: #161616; border-radius: 8px; margin-top: 10px; }
+  .phone-food-name { font-size: 9px; font-weight: 500; }
+  .phone-food-macro { font-size: 7px; color: #444; font-family: 'DM Mono', monospace; }
+  .phone-food-cal { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--lime); }
+
+  .section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--lime); margin-bottom: 16px; text-transform: uppercase; }
+  .section-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 48px); letter-spacing: -1px; line-height: 1.1; margin-bottom: 16px; }
+  .section-sub { color: var(--muted); font-size: 16px; max-width: 500px; line-height: 1.6; margin-bottom: 60px; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(ellipse at top left, rgba(163,230,53,0.06), transparent 60%);
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover { border-color: #2a2a2a; transform: translateY(-2px); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon { font-size: 28px; margin-bottom: 16px; }
+  .feature-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .feature-tag {
+    display: inline-block; margin-top: 14px;
+    background: rgba(163,230,53,0.08); border: 1px solid rgba(163,230,53,0.15);
+    color: var(--lime); font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 2px; padding: 4px 10px; border-radius: 20px;
+  }
+
+  .macros-section { padding: 80px 24px; background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .macros-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+  .macros-grid { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 48px; }
+  .macro-pill { padding: 20px 32px; border-radius: 16px; border: 1px solid var(--border); background: var(--card2); min-width: 140px; }
+  .macro-pill-val { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; }
+  .macro-pill-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); margin-top: 6px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .step { padding: 32px; }
+  .step-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--lime); letter-spacing: 3px; margin-bottom: 12px; }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .step-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .cta-section {
+    padding: 120px 24px; text-align: center;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(163,230,53,0.05), transparent 70%);
+  }
+  .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(32px, 5vw, 60px); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 20px; }
+  .cta-sub { color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 32px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'DM Mono', monospace; font-size: 11px; color: #333; letter-spacing: 1px;
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .steps { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Macro<span>Track</span></div>
+  <a href="app.html" class="nav-cta">USAR GRATIS →</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="badge">✦ POTENCIADO CON IA</div>
+  <h1>Controlá tus macros<span class="accent">sin complicaciones.</span></h1>
+  <p class="hero-sub">Contá calorías, proteínas, carbos y grasas de <strong>cualquier alimento</strong> usando inteligencia artificial. Gratis, para siempre.</p>
+  <div class="hero-actions">
+    <a href="app.html" class="btn-primary">EMPEZAR AHORA</a>
+    <a href="#como-funciona" class="btn-ghost">VER CÓMO FUNCIONA</a>
+  </div>
+  <p class="hero-note">100% GRATIS · SIN REGISTRO · SIN PUBLICIDAD</p>
+
+  <div class="mockup-wrap">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="phone-label">HOY · LUN 9 MAR</div>
+        <div class="phone-title">MacroTrack <span style="color:var(--lime);font-size:10px">✦ IA</span></div>
+        <div class="phone-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#a3e635" stroke-width="6"
+              stroke-dasharray="201" stroke-dashoffset="60" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          </svg>
+          <div style="text-align:center">
+            <div class="phone-ring-text">1420</div>
+            <span class="phone-ring-sub">/ 2200 kcal</span>
+          </div>
+        </div>
+        <div class="pbar">
+          <div class="pbar-label"><span>PROTEÍNAS</span><span style="color:var(--lime)">98g/130g</span></div>
+          <div class="pbar-track"><div class="pbar-fill" style="width:75%;background:var(--lime)"></div></div>
+        </div>
+        <div class="pbar">
+          <div class="pbar-label"><span>CARBOS</span><span style="color:var(--blue)">160g/250g</span></div>
+          <div class="pbar-track"><div class="pbar-fill" style="width:64%;background:var(--blue)"></div></div>
+        </div>
+        <div class="pbar">
+          <div class="pbar-label"><span>GRASAS</span><span style="color:var(--amber)">45g/73g</span></div>
+          <div class="pbar-track"><div class="pbar-fill" style="width:62%;background:var(--amber)"></div></div>
+        </div>
+        <div class="phone-food">
+          <span style="font-size:16px">🍗</span>
+          <div><div class="phone-food-name">Pollo a la plancha</div><div class="phone-food-macro">200g · P:62g · C:0g · G:7g</div></div>
+          <div class="phone-food-cal">330</div>
+        </div>
+        <div class="phone-food" style="margin-top:6px">
+          <span style="font-size:16px">🍚</span>
+          <div><div class="phone-food-name">Arroz integral</div><div class="phone-food-macro">150g · P:7g · C:67g · G:3g</div></div>
+          <div class="phone-food-cal">324</div>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:120px;height:40px;background:rgba(163,230,53,0.15);filter:blur(20px);border-radius:50%;pointer-events:none"></div>
+  </div>
+</section>
+
+<section class="section" id="funciones">
+  <div class="section-label">✦ FUNCIONES</div>
+  <h2 class="section-title">Todo lo que necesitás<br>para comer mejor.</h2>
+  <p class="section-sub">Sin apps de pago, sin suscripciones raras. MacroTrack es simple y funciona.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <div class="feature-title">Búsqueda con IA</div>
+      <div class="feature-desc">Buscá cualquier alimento — desde milanesas hasta açaí bowls — y la IA calcula sus macros al instante.</div>
+      <span class="feature-tag">✦ IA INTEGRADA</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Metas personalizadas</div>
+      <div class="feature-desc">Elegí tu objetivo: perder peso, mantener o ganar masa. Los límites diarios se ajustan automáticamente.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Dashboard visual</div>
+      <div class="feature-desc">Anillo de calorías, barras de macros y distribución calórica en tiempo real. Todo de un vistazo.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚖️</div>
+      <div class="feature-title">Control de porciones</div>
+      <div class="feature-desc">Ajustá los gramos y los valores se recalculan al instante. Nada de calcular a mano.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📝</div>
+      <div class="feature-title">Registro diario</div>
+      <div class="feature-desc">Llevá un historial de todo lo que comés durante el día y eliminá entradas si te equivocás.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎁</div>
+      <div class="feature-title">100% gratis</div>
+      <div class="feature-desc">Sin costo, sin registro, sin publicidad. Hecho con amor para amigos y familia.</div>
+    </div>
+  </div>
+</section>
+
+<div class="macros-section">
+  <div class="macros-inner">
+    <div class="section-label" style="text-align:center">✦ EN NÚMEROS</div>
+    <h2 class="section-title" style="text-align:center">Los 3 macros que importan.</h2>
+    <div class="macros-grid">
+      <div class="macro-pill"><div class="macro-pill-val" style="color:var(--lime)">4 kcal</div><div class="macro-pill-label">POR GRAMO DE<br>PROTEÍNA</div></div>
+      <div class="macro-pill"><div class="macro-pill-val" style="color:var(--blue)">4 kcal</div><div class="macro-pill-label">POR GRAMO DE<br>CARBOHIDRATO</div></div>
+      <div class="macro-pill"><div class="macro-pill-val" style="color:var(--amber)">9 kcal</div><div class="macro-pill-label">POR GRAMO DE<br>GRASA</div></div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="como-funciona">
+  <div class="section-label">✦ CÓMO FUNCIONA</div>
+  <h2 class="section-title">Tres pasos.<br>Sin vueltas.</h2>
+  <div class="steps" style="margin-top:48px;background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden">
+    <div class="step">
+      <div class="step-num">01 ·</div>
+      <div class="step-title">Elegí tu objetivo</div>
+      <div class="step-desc">Perder peso, mantener o ganar masa muscular. El sistema ajusta tus metas diarias.</div>
+    </div>
+    <div class="step" style="border-left:1px solid var(--border)">
+      <div class="step-num">02 ·</div>
+      <div class="step-title">Buscá lo que comés</div>
+      <div class="step-desc">Escribí el nombre de cualquier alimento. La IA busca sus macros en segundos.</div>
+    </div>
+    <div class="step" style="border-left:1px solid var(--border)">
+      <div class="step-num">03 ·</div>
+      <div class="step-title">Seguí tu progreso</div>
+      <div class="step-desc">El dashboard se actualiza en tiempo real. Sabés exactamente cuánto te queda del día.</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="app">
+  <div class="section-label" style="text-align:center">✦ EMPEZÁ HOY</div>
+  <h2 class="cta-title">¿Listo para comer<br><span style="color:var(--lime)">con intención?</span></h2>
+  <p class="cta-sub">Gratis. Sin registro. Sin excusas.</p>
+  <a href="app.html" class="btn-primary" style="font-size:13px;padding:18px 40px">ABRIR MACROTRACK →</a>
+  <p style="margin-top:16px;font-family:'DM Mono',monospace;font-size:10px;color:#333;letter-spacing:2px">FUNCIONA EN CUALQUIER DISPOSITIVO</p>
+</section>
+
+<footer>
+  <div>MacroTrack <span style="color:var(--lime)">✦</span></div>
+  <div>HECHO CON IA · 100% GRATIS · 2026</div>
+</footer>
+
+</body>
+</html>
